@@ -75,7 +75,7 @@ final class Proxifier implements ServiceProxifier
         $this->disposers = array_merge(self::DEFAULT_DISPOSERS, $disposers);
     }
 
-    public function proxifyService(string $serviceId, ?string $externalResetter = null, int $resetPriority = 0): void
+    public function proxifyService(string $serviceId, ?string $resetMethod = null, int $resetPriority = 0): void
     {
         if (!$this->container->has($serviceId)) {
             throw new RuntimeException(sprintf('Service missing: %s', $serviceId));
@@ -97,12 +97,12 @@ final class Proxifier implements ServiceProxifier
         }
 
         if (!$tags->hasDecoratedStatefulServiceTag()) {
-            $this->doProxifyService($serviceId, $serviceDef, $externalResetter, $resetPriority);
+            $this->doProxifyService($serviceId, $serviceDef, $resetMethod, $resetPriority);
 
             return;
         }
 
-        $this->doProxifyDecoratedService($serviceId, $serviceDef, $externalResetter);
+        $this->doProxifyDecoratedService($serviceId, $serviceDef, $resetMethod, $resetPriority);
     }
 
     /**
@@ -127,7 +127,7 @@ final class Proxifier implements ServiceProxifier
     private function doProxifyService(
         string $serviceId,
         Definition $serviceDef,
-        ?string $externalResetter = null,
+        ?string $resetMethod = null,
         int $resetPriority = 0,
     ): void {
         if (!$this->container->has($serviceId)) {
@@ -162,10 +162,10 @@ final class Proxifier implements ServiceProxifier
             $resetterDefOrRef = new Reference($customResetter);
         }
 
-        if ($resetterDefOrRef === null && $externalResetter !== null) {
+        if ($resetterDefOrRef === null && $resetMethod !== null) {
             $resetterDefOrRef = new Definition();
             $resetterDefOrRef->setClass(SimpleResetter::class);
-            $resetterDefOrRef->setArgument(0, $externalResetter);
+            $resetterDefOrRef->setArgument(0, $resetMethod);
         }
 
         if ($resetterDefOrRef !== null) {
@@ -182,7 +182,7 @@ final class Proxifier implements ServiceProxifier
     private function doProxifyDecoratedService(
         string $serviceId,
         Definition $serviceDef,
-        ?string $externalResetter = null,
+        ?string $resetMethod = null,
         int $resetPriority = 0,
     ): void {
         if ($serviceDef->innerServiceId === null) {
@@ -195,7 +195,7 @@ final class Proxifier implements ServiceProxifier
             $decoratedServiceDef = $this->container->findDefinition($decoratedServiceId);
 
             if ($this->isProxyfiable($decoratedServiceId, $decoratedServiceDef)) {
-                $this->doProxifyService($decoratedServiceId, $decoratedServiceDef, $externalResetter, $resetPriority);
+                $this->doProxifyService($decoratedServiceId, $decoratedServiceDef, $resetMethod, $resetPriority);
 
                 return;
             }
