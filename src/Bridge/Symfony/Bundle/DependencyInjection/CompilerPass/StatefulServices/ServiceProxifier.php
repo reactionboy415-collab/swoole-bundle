@@ -15,8 +15,8 @@ namespace SwooleBundle\SwooleBundle\Bridge\Symfony\Bundle\DependencyInjection\Co
 interface ServiceProxifier
 {
     /**
-     * @param string|null $externalResetter service id of a resetter to run when the instance is
-     *                                      returned to the pool, or null to reset it by its own means
+     * @param string|null $resetMethod method name to run on the service instance when it is
+     *                                 returned to the pool, or null to reset it by its own means
      */
-    public function proxifyService(string $serviceId, ?string $externalResetter = null, int $resetPriority = 0): void;
+    public function proxifyService(string $serviceId, ?string $resetMethod = null, int $resetPriority = 0): void;
 }
